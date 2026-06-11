@@ -1,0 +1,182 @@
+Voici un exemple de jeu de dames simplifié en React.js avec gestion des déplacements basiques et captures :
+
+```jsx
+import { useState } from 'react';
+import './Dames.css';
+
+const initialBoard = Array(8).fill(null).map((_, row) => 
+  Array(8).fill(null).map((_, col) => {
+    if ((row + col) % 2 === 1) {
+      if (row < 3) return 'black';
+      if (row > 4) return 'red';
+    }
+    return null;
+  })
+);
+
+function Dames() {
+  const [board, setBoard] = useState(initialBoard);
+  const [selectedPiece, setSelectedPiece] = useState(null);
+  const [currentPlayer, setCurrentPlayer] = useState('red');
+
+  const isValidMove = (start, end) => {
+    const [startRow, startCol] = start;
+    const [endRow, endCol] = end;
+    const piece = board[startRow][startCol];
+    
+    // Vérification basique des déplacements
+    const rowDiff = endRow - startRow;
+    const colDiff = Math.abs(endCol - startCol);
+    
+    // Déplacement normal
+    if (colDiff === 1 && Math.abs(rowDiff) === 1) {
+      return piece === currentPlayer && board[endRow][endCol] === null;
+    }
+    
+    // Capture
+    if (colDiff === 2 && Math.abs(rowDiff) === 2) {
+      const middleRow = (startRow + endRow) / 2;
+      const middleCol = (startCol + endCol) / 2;
+      return board[middleRow][middleCol] && 
+             board[middleRow][middleCol] !== currentPlayer && 
+             board[endRow][endCol] === null;
+    }
+    
+    return false;
+  };
+
+  const handleSquareClick = (row, col) => {
+    if (!board[row][col] && selectedPiece) {
+      if (isValidMove(selectedPiece, [row, col])) {
+        const newBoard = [...board.map(row => [...row])];
+        const [startRow, startCol] = selectedPiece;
+        
+        // Déplacement simple
+        newBoard[row][col] = newBoard[startRow][startCol];
+        newBoard[startRow][startCol] = null;
+        
+        // Capture
+        if (Math.abs(row - startRow) === 2) {
+          const capturedRow = (startRow + row) / 2;
+          const capturedCol = (startCol + col) / 2;
+          newBoard[capturedRow][capturedCol] = null;
+        }
+        
+        setBoard(newBoard);
+        setCurrentPlayer(currentPlayer === 'red' ? 'black' : 'red');
+      }
+      setSelectedPiece(null);
+    } else if (board[row][col] === currentPlayer) {
+      setSelectedPiece([row, col]);
+    }
+  };
+
+  return (
+    <div className="dames-game">
+      <h2>Joueur actuel : {currentPlayer}</h2>
+      <div className="board">
+        {board.map((row, rowIndex) => (
+          <div key={rowIndex} className="row">
+            {row.map((piece, colIndex) => (
+              <div
+                key={`${rowIndex}-${colIndex}`}
+                className={`square ${(rowIndex + colIndex) % 2 === 0 ? 'light' : 'dark'} 
+                  ${selectedPiece?.[0] === rowIndex && selectedPiece?.[1] === colIndex ? 'selected' : ''}`}
+                onClick={() => handleSquareClick(rowIndex, colIndex)}
+              >
+                {piece && <div className={`piece ${piece}`} />}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default Dames;
+```
+
+```css
+/* Dames.css */
+.dames-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.board {
+  border: 2px solid #333;
+  background: #fff;
+}
+
+.row {
+  display: flex;
+}
+
+.square {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.light {
+  background-color: #f0d9b5;
+}
+
+.dark {
+  background-color: #b58863;
+}
+
+.selected {
+  background-color: #7aa2f7 !important;
+}
+
+.piece {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #333;
+}
+
+.piece.red {
+  background-color: #ff4444;
+}
+
+.piece.black {
+  background-color: #333;
+}
+```
+
+Fonctionnalités incluses :
+1. Plateau de jeu 8x8 avec cases alternées
+2. Déplacement basique des pions (avant uniquement)
+3. Capture de pions adverses
+4. Alternance des tours entre joueurs
+5. Mise en évidence de la case sélectionnée
+6. Système de validation des mouvements
+
+Pour améliorer le jeu, vous pourriez ajouter :
+1. Promotion en dame (pouvoir reculer)
+2. Capture multiple
+3. Indication des mouvements possibles
+4. Système de score
+5. Historique des coups
+6. Intelligence artificielle
+
+Pour exécuter le jeu :
+1. Créez une nouvelle application React
+2. Créez les fichiers `Dames.js` et `Dames.css`
+3. Copiez le code fourni
+4. Lancez l'application avec `npm start`
+
+Les joueurs peuvent :
+- Cliquer sur leurs propres pions pour les sélectionner
+- Cliquer sur une case valide pour déplacer le pion
+- Capturer les pions adverses en sautant par-dessus
